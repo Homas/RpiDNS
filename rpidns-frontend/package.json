@@ -38,5 +38,9 @@
     "fast-check": "^4.8.0",
     "jsdom": "^27.0.1",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "minimatch": "^11.0.9",
+    "glob": "^14.0.6"
   }
 }
