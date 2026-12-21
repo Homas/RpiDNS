@@ -28,12 +28,12 @@ The deployment consists of two containers:
 ```
 
 ### Bind Container
-- **Base Image**: Alpine Linux 3.24
+- **Base Image**: Alpine Linux 3.25
 - **Purpose**: DNS resolution with RPZ (Response Policy Zone) blocking
 - **Packages**: bind, bind-tools, rsyslog, bash
 
 ### Web Container
-- **Base Image**: Alpine Linux 3.24
+- **Base Image**: Alpine Linux 3.25
 - **Purpose**: Web UI for RpiDNS management, log collection
 - **Packages**: nginx (+ nginx-mod-http-lua), php84-fpm, php84-sqlite3, rsyslog, dcron, git, openssl, bind-tools, docker-cli, sqlite, apache2-utils
 - **Research tool packages**: traceroute, whois, chromium (+ chromium-swiftshader, nss, freetype, harfbuzz, font-freefont, font-noto). These are the bulk of the image size and can be dropped from the Dockerfile if the Research tools are not needed

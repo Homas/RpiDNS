@@ -27,54 +27,51 @@ RUN npm run build
 #############################
 # Stage 2: Final Image
 #############################
-FROM alpine:3.24
+FROM alpine:3.25
 
 LABEL maintainer="Vadim Pavlov"
 LABEL description="nginx (with Lua) web server with PHP-FPM and RSyslog for RpiDNS"
 
 # Enable the community repository (PHP, Lua libraries, research tools).
-# The edge community repository is added under the "@edge" tag only, so nothing
-# is taken from it unless a package below is explicitly marked "@edge".
-RUN echo "http://dl-cdn.alpinelinux.org/alpine/v3.24/community" >> /etc/apk/repositories \
-    && echo "@edge http://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories
+# Alpine supports a release's community repository only until the next stable
+# release, so the base image has to move to each new Alpine release to keep
+# receiving PHP security updates.
+RUN echo "http://dl-cdn.alpinelinux.org/alpine/v3.25/community" >> /etc/apk/repositories
 
 # Install required packages
 #
 # Web server: Alpine's nginx plus its Lua module, instead of OpenResty.
-# nginx 1.30.7 fixes the NGINX2Root set (CVE-2026-123007, CVE-2026-123633,
-# CVE-2026-121810, CVE-2026-123634, CVE-2026-113425). There is no OpenResty
-# release with these fixes: the newest upstream OpenResty (1.31.8.1) bundles
-# the vulnerable nginx 1.31.8, and Alpine 3.24 packages an older one. The Lua
-# block-page certificate code needs only lua-nginx-module, ngx.ssl
-# (lua-resty-core), resty.lock and resty.openssl, all of which Alpine packages
-# for its nginx. The module packages are versioned to the nginx they were built
-# for, so they always match.
+# nginx 1.30.7 fixed the NGINX2Root set (CVE-2026-123007, CVE-2026-123633,
+# CVE-2026-121810, CVE-2026-123634, CVE-2026-113425), and 1.30.9 fixes six
+# further CVEs. The Lua block-page certificate code needs only lua-nginx-module,
+# ngx.ssl (lua-resty-core), resty.lock and resty.openssl, all of which Alpine
+# packages for its nginx. The module packages are versioned to the nginx they
+# were built for, so they always match.
 #
-# PHP is pinned to >= 8.4.28, which fixes CVE-2026-129289, CVE-2026-129481,
-# CVE-2026-115560 and CVE-2026-126714 (8.4.27 fixed CVE-2026-109618/109619).
-# TEMPORARY: Alpine 3.24 only has 8.4.27, so the PHP packages are taken from
-# edge ("@edge"). They install against the 3.24 libraries. Once v3.24/community
-# ships php84 >= 8.4.28, drop every "@edge" tag and the edge repository line
-# above, otherwise later builds keep following edge.
+# PHP is pinned to >= 8.4.29, the release Alpine 3.25 ships. It fixes the
+# December 2026 PHP CVEs (CVE-2026-128988, CVE-2026-150185 and others) on top of
+# 8.4.28 (CVE-2026-129289, CVE-2026-129481, CVE-2026-115560, CVE-2026-126714)
+# and 8.4.27 (CVE-2026-109618/109619). Raise the floors when the next PHP
+# security release has to be picked up.
 # Version floors also make CI rebuild this layer: an unchanged `apk add` line is
 # served from the build cache. Quotes are required, or the shell reads `>` as a
-# redirect. php84-common is listed instead of the php84-json virtual name, so it
-# cannot resolve to the older 3.24 build (JSON is part of PHP 8 core).
+# redirect. php84-common is listed instead of the php84-json virtual name, which
+# apk does not accept a version constraint on (JSON is part of PHP 8 core).
 RUN apk add --no-cache \
-    "nginx>=1.30.7-r0" \
-    "nginx-mod-http-lua>=1.30.7-r0" \
+    "nginx>=1.30.9-r0" \
+    "nginx-mod-http-lua>=1.30.9-r0" \
     lua-resty-core \
     lua-resty-openssl \
     lua-resty-lock \
-    "php84@edge>=8.4.28-r0" \
-    "php84-common@edge>=8.4.28-r0" \
-    "php84-fpm@edge>=8.4.28-r0" \
-    "php84-sqlite3@edge>=8.4.28-r0" \
-    "php84-openssl@edge>=8.4.28-r0" \
-    "php84-session@edge>=8.4.28-r0" \
-    "php84-pdo@edge>=8.4.28-r0" \
-    "php84-pdo_sqlite@edge>=8.4.28-r0" \
-    "php84-curl@edge>=8.4.28-r0" \
+    "php84>=8.4.29-r0" \
+    "php84-common>=8.4.29-r0" \
+    "php84-fpm>=8.4.29-r0" \
+    "php84-sqlite3>=8.4.29-r0" \
+    "php84-openssl>=8.4.29-r0" \
+    "php84-session>=8.4.29-r0" \
+    "php84-pdo>=8.4.29-r0" \
+    "php84-pdo_sqlite>=8.4.29-r0" \
+    "php84-curl>=8.4.29-r0" \
     rsyslog \
     dcron \
     git \

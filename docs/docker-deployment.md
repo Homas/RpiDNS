@@ -17,7 +17,7 @@ The containers communicate over a dedicated Docker bridge network (`rpidns-net`)
 
 **File:** `rpidns-docker/bind/Dockerfile`
 
-The Bind container is built on Alpine 3.24 and installs:
+The Bind container is built on Alpine 3.25 and installs:
 
 | Package | Purpose |
 |---------|---------|
@@ -101,7 +101,7 @@ The Web container uses a multi-stage build:
 - Builds production frontend assets with Vite (`npm run build`)
 - Output: compiled static files in `/build/dist`
 
-**Stage 2 — Final Image** (Alpine 3.24):
+**Stage 2 — Final Image** (Alpine 3.25):
 
 Installed packages:
 
@@ -109,7 +109,7 @@ Installed packages:
 |---------|---------|
 | `nginx`, `nginx-mod-http-lua` | Nginx with the Lua module for dynamic SSL |
 | `lua-resty-core`, `lua-resty-openssl`, `lua-resty-lock` | Lua libraries for SSL certificate generation |
-| `php84`, `php84-fpm` | PHP 8.4 with FastCGI Process Manager (from Alpine edge until 3.24 ships 8.4.28) |
+| `php84`, `php84-fpm` | PHP 8.4 with FastCGI Process Manager |
 | `php84-sqlite3`, `php84-pdo_sqlite` | SQLite database access |
 | `php84-openssl`, `php84-session`, `php84-json`, `php84-curl` | PHP extensions |
 | `rsyslog` | Syslog reception from Bind container |

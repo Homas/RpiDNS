@@ -1,5 +1,11 @@
 # RpiDNS change log
 [CB] - Changed Behaviour
+## 2026-12-20 v2.1.7
+- **Security:** both containers move to Alpine 3.25 (3.25.1). The web image gets PHP 8.4.29, which fixes the December 2026 PHP CVEs (15 listed by Alpine, including CVE-2026-128988 and CVE-2026-150185), and nginx 1.30.9, which fixes six further nginx CVEs. Alpine 3.24's community repository, where PHP comes from, stopped receiving updates when 3.25 was released.
+- PHP no longer comes from Alpine edge: 3.25 ships the fixed version itself, so the temporary `@edge` repository is removed.
+- The bind image picks up BIND 9.20.30 from Alpine 3.25.
+- Frontend: `vite` 8.3.5 → 8.4.4.
+- **Pull the updated images and recreate the containers**: `docker compose pull && docker compose up -d`.
 ## 2026-12-01 v2.1.6
 - Frontend dependencies bumped for published advisories: `follow-redirects` 1.16.1 → 1.16.3 (GHSA-mrwp-f3q8-3g9p, high), and `minimatch` 9.0.9 → 11.0.10 (GHSA-g3hv-75wg-m249, denial of service). `minimatch` and `glob` are only used by the test-only `@vue/test-utils` → `js-beautify` chain, and no release of it depends on a fixed `minimatch`, so both are set through `overrides` in `package.json`. `glob` moves 10.5.0 → 14.0.7 with it, because glob 10 finds no files when run on `minimatch` 11; this also fixes GHSA-3g3m-2fjr-6pw4 in `glob` and GHSA-ghv9-86vm-4v8m in `cross-spawn`. Remove the overrides once `@vue/test-utils` depends on the fixed versions. Nothing in the shipped bundle changes.
 ## 2026-11-19 v2.1.5
